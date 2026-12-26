@@ -51,6 +51,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px
 .nm{font-size:15px;min-width:0;overflow-wrap:anywhere}
 .tm{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .none{color:var(--muted);font-size:13px;padding:2px 4px}
+.closed{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 12px;text-align:center;font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.12em;color:var(--gold)}
 .ic{width:18px;height:18px;display:block}
 /* スマホでも2店舗を横に並べ、名前と時刻も1行に並べる（2026-11-28 ユーザー指示）。通常の指定より後ろに置くこと */
 @media (max-width:540px){
@@ -104,6 +105,9 @@ const DATA = {"updated":"2026-12-26 12:40","male":["野口","石川","山口","�
   DATA.days = (rest.length ? rest : DATA.days).slice(0, 7);
 }
 
+// 店の休業日（2店とも）。この日は出勤者のかわりに、書いた言葉を出す。増やすときはここに足す
+const HOLIDAYS = {"2026-12-31":"年末年始休業", "2027-01-01":"年末年始休業", "2027-01-02":"年末年始休業"};
+
 const DOW = ["日","月","火","水","木","金","土"];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const isMale = n => DATA.male.includes(n);
@@ -134,7 +138,7 @@ document.getElementById("upd").textContent = `${DATA.updated.replace(/^\d{4}-0?(
 document.getElementById("days").innerHTML = DATA.days.map((x, i) => {
   const t = md(x.d), wc = t.w === 6 ? "sat" : t.w === 0 ? "sun" : "";
   return `<section class="day"><div class="dh"><b>${t.mo}/${t.d}</b><span class="${wc}">(${DOW[t.w]})</span>${tag(x.d)}</div>
-    <div class="stores">${storeHTML("yone", "米原店", x.yone)}${storeHTML("ryo", "両三柳店", x.ryo)}</div></section>`;
+    ${HOLIDAYS[x.d] ? `<p class="closed">${esc(HOLIDAYS[x.d])}</p>` : `<div class="stores">${storeHTML("yone", "米原店", x.yone)}${storeHTML("ryo", "両三柳店", x.ryo)}</div>`}</section>`;
 }).join("");
 
 // 1行に入りきらない名前だけ、字を少しずつ小さくする（最小10px）。画面の向きが変わったらやり直す
